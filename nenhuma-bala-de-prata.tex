@@ -1,0 +1,392 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{array}
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.2cm}
+\onehalfspacing
+
+\title{\textbf{Nenhuma Bala de Prata}\\\large Essência e Acidente na Engenharia de Software}
+\author{Frederick P. Brooks, Jr.\\University of North Carolina at Chapel Hill}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{quote}
+\textit{Não existe um único desenvolvimento, seja em tecnologia ou em técnica de gestão, que por si só prometa, dentro de uma década, sequer uma melhoria de uma ordem de magnitude em produtividade, confiabilidade ou simplicidade.}
+\end{quote}
+
+\section*{Resumo}
+
+Toda construção de software envolve tarefas essenciais, isto é, a elaboração das complexas estruturas conceituais que compõem a entidade abstrata do software, e tarefas acidentais, isto é, a representação dessas entidades abstratas em linguagens de programação e o mapeamento delas em linguagens de máquina sob restrições de espaço e velocidade.
+
+Grande parte dos ganhos obtidos no passado em produtividade de software veio da remoção de barreiras artificiais que tornavam as tarefas acidentais desproporcionalmente difíceis, como severas restrições de hardware, linguagens de programação inadequadas e escassez de tempo de máquina. Quanto do que os engenheiros de software fazem hoje ainda é dedicado ao acidental, em oposição ao essencial? A menos que isso corresponda a mais de 9/10 de todo o esforço, reduzir todas as atividades acidentais a tempo zero não produzirá uma melhoria de uma ordem de magnitude.
+
+Portanto, parece ter chegado o momento de enfrentar as partes essenciais da tarefa do software, aquelas relacionadas à elaboração de estruturas conceituais abstratas de grande complexidade. Sugiro:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item explorar o mercado de massa para evitar construir o que pode ser comprado;
+    \item usar prototipação rápida como parte de uma iteração planejada no estabelecimento dos requisitos de software;
+    \item fazer o software crescer organicamente, adicionando cada vez mais funções aos sistemas à medida que são executados, usados e testados;
+    \item identificar e desenvolver os grandes projetistas conceituais da nova geração.
+\end{itemize}
+
+\section*{Introdução}
+
+De todos os monstros que povoam os pesadelos do nosso folclore, nenhum aterroriza mais do que os lobisomens, porque eles se transformam inesperadamente do familiar em horror. Contra eles, procuramos balas de prata que possam magicamente abatê-los.
+
+O projeto de software comum tem algo desse caráter (ao menos aos olhos do gestor não técnico): geralmente parece inocente e direto, mas é capaz de se tornar um monstro de cronogramas perdidos, orçamentos estourados e produtos defeituosos. Por isso ouvimos gritos desesperados por uma bala de prata, algo que faça os custos de software caírem tão rapidamente quanto os custos de hardware de computadores.
+
+Mas, ao olharmos para o horizonte de uma década à frente, não vemos bala de prata. Não há desenvolvimento único, seja em tecnologia ou em técnica de gestão, que por si só prometa sequer uma melhoria de uma ordem de magnitude em produtividade, em confiabilidade, em simplicidade. Neste capítulo tentaremos ver por quê, examinando tanto a natureza do problema do software quanto as propriedades das balas propostas.
+
+Ceticismo, entretanto, não é pessimismo. Embora não vejamos avanços espetaculares e, na verdade, acreditemos que isso seja inconsistente com a própria natureza do software, muitas inovações encorajadoras estão em andamento. Um esforço disciplinado e consistente para desenvolvê-las, difundi-las e explorá-las pode, de fato, produzir uma melhoria de uma ordem de magnitude. Não existe estrada real, mas existe um caminho.
+
+O primeiro passo para o controle das doenças foi substituir teorias demoníacas e teorias dos humores pela teoria germinal. Esse passo, o começo da esperança, ao mesmo tempo destruiu as esperanças de soluções mágicas. Ele ensinou aos trabalhadores que o progresso seria feito passo a passo, com grande esforço, e que seria necessário manter um cuidado persistente e incessante com uma disciplina de limpeza. Assim também ocorre hoje com a engenharia de software.
+
+\noindent\textbf{1} Reproduzido de: Frederick P. Brooks, \textit{The Mythical Man-Month}, edição de aniversário com 4 novos capítulos, Addison-Wesley (1995), por sua vez reimpresso dos \textit{Proceedings of the IFIP Tenth World Computing Conference}, H.-J. Kugler, ed., Elsevier Science B.V., Amsterdam, NL (1986), pp. 1069--76.
+
+\section*{Isso Precisa Mesmo Ser Difícil? --- Dificuldades Essenciais}
+
+Não apenas não há balas de prata atualmente à vista, mas a própria natureza do software torna improvável que elas venham a existir --- isto é, invenções que façam pela produtividade, confiabilidade e simplicidade do software o que a eletrônica, os transistores e a integração em larga escala fizeram pelo hardware. Não podemos esperar ver ganhos dobrando a cada dois anos.
+
+Primeiro, precisamos observar que a anomalia não é o progresso do software ser tão lento, mas o progresso do hardware ser tão rápido. Nenhuma outra tecnologia desde o início da civilização viu um ganho de seis ordens de magnitude em preço-desempenho em 30 anos. Em nenhuma outra tecnologia se pode escolher obter esse ganho como melhora de desempenho ou como redução de custo. Esses avanços decorrem da transformação da fabricação de computadores, de uma indústria de montagem para uma indústria de processo.
+
+Em segundo lugar, para ver que ritmo de progresso podemos esperar da tecnologia de software, examinemos suas dificuldades. Seguindo Aristóteles, divido-as em essência --- as dificuldades inerentes à natureza do software --- e acidentes --- aquelas dificuldades que hoje acompanham sua produção, mas que não são inerentes.
+
+Discutirei os acidentes na próxima seção. Primeiro, consideremos a essência.
+
+A essência de uma entidade de software é uma construção de conceitos interligados: conjuntos de dados, relações entre itens de dados, algoritmos e invocações de funções. Essa essência é abstrata, no sentido de que a construção conceitual é a mesma sob muitas representações diferentes. Ainda assim, ela é altamente precisa e ricamente detalhada.
+
+Acredito que a parte difícil da construção de software seja a especificação, o projeto e o teste dessa construção conceitual, e não o trabalho de representá-la e testar a fidelidade da representação. Ainda cometemos erros de sintaxe, é claro; mas eles são insignificantes em comparação com os erros conceituais da maioria dos sistemas.
+
+Se isso é verdade, construir software sempre será difícil. Não existe inerentemente bala de prata.
+
+Consideremos as propriedades inerentes dessa essência irredutível dos sistemas de software modernos: \textbf{complexidade, conformidade, mutabilidade e invisibilidade}.
+
+\subsection*{Complexidade}
+
+Entidades de software são mais complexas, em relação ao seu tamanho, talvez do que qualquer outra construção humana, porque não há duas partes iguais (ao menos acima do nível da instrução). Se houver, transformamos as duas partes semelhantes em uma só, uma sub-rotina, aberta ou fechada. Nesse aspecto, sistemas de software diferem profundamente de computadores, edifícios ou automóveis, nos quais elementos repetidos abundam.
+
+Os computadores digitais são, eles mesmos, mais complexos do que a maioria das coisas que as pessoas constroem; possuem um número muito grande de estados. Isso torna difícil concebê-los, descrevê-los e testá-los. Sistemas de software têm ordens de magnitude a mais de estados do que os computadores.
+
+Da mesma forma, o aumento de escala de uma entidade de software não é mera repetição dos mesmos elementos em tamanho maior; é necessariamente um aumento no número de elementos diferentes. Na maioria dos casos, esses elementos interagem entre si de maneira não linear, e a complexidade do todo cresce muito mais do que linearmente.
+
+A complexidade do software é uma propriedade essencial, não acidental. Portanto, descrições de uma entidade de software que abstraem sua complexidade frequentemente abstraem também sua própria essência. A matemática e as ciências físicas avançaram muito por três séculos construindo modelos simplificados de fenômenos complexos, derivando propriedades desses modelos e verificando essas propriedades experimentalmente. Isso funcionou porque as complexidades ignoradas nos modelos não eram propriedades essenciais dos fenômenos. Isso não funciona quando as complexidades são a própria essência.
+
+Muitos dos problemas clássicos do desenvolvimento de produtos de software derivam dessa complexidade essencial e de seu aumento não linear com o tamanho. Da complexidade vem a dificuldade de comunicação entre membros da equipe, o que leva a falhas no produto, estouros de custo e atrasos de cronograma. Da complexidade vem a dificuldade de enumerar, quanto mais compreender, todos os estados possíveis do programa, e daí vem a falta de confiabilidade. Da complexidade das funções vem a dificuldade de invocá-las, o que torna os programas difíceis de usar. Da complexidade da estrutura vem a dificuldade de estender programas para novas funções sem criar efeitos colaterais. Da complexidade da estrutura vem o estado não visualizado que constitui portas de segurança ocultas.
+
+Não apenas problemas técnicos, mas também problemas de gestão decorrem da complexidade. Essa complexidade dificulta a visão geral, prejudicando a integridade conceitual. Ela torna difícil encontrar e controlar todas as pontas soltas. Ela cria a enorme carga de aprendizado e compreensão que faz da rotatividade de pessoal um desastre.
+
+\subsection*{Conformidade}
+
+Os profissionais de software não estão sozinhos em enfrentar a complexidade. A física lida com objetos terrivelmente complexos até mesmo no nível das partículas ``fundamentais''. O físico, porém, trabalha com a firme fé de que há princípios unificadores a serem descobertos, seja nos quarks, seja em teorias de campo unificado. Einstein argumentou repetidamente que deve haver explicações simplificadas para a natureza, porque Deus não é caprichoso nem arbitrário.
+
+Nenhuma fé desse tipo conforta o engenheiro de software. Grande parte da complexidade que ele precisa dominar é complexidade arbitrária, imposta sem razão ou lógica pelas muitas instituições e sistemas humanos com os quais suas interfaces devem estar em conformidade. Essas interfaces diferem de uma para outra e mudam com o tempo, não por necessidade, mas simplesmente porque foram projetadas por pessoas diferentes, e não por Deus.
+
+Em muitos casos, o software deve se conformar porque foi o último a chegar à cena. Em outros, deve se conformar porque é percebido como o mais conformável. Mas em todos os casos, muita complexidade vem da conformidade com outras interfaces; isso não pode ser simplificado por qualquer reprojeto apenas do software.
+
+\subsection*{Mutabilidade}
+
+A entidade de software está constantemente sujeita a pressões de mudança. É claro que o mesmo ocorre com edifícios, carros e computadores. Mas coisas manufaturadas raramente são alteradas depois de fabricadas; elas são substituídas por modelos posteriores, ou mudanças essenciais são incorporadas em cópias posteriores do mesmo projeto básico. Chamados de automóveis são relativamente pouco frequentes; mudanças em campo de computadores, um pouco menos. Ambas são muito menos frequentes do que modificações em software já implantado.
+
+Isso ocorre em parte porque o software de um sistema incorpora sua função, e a função é justamente a parte que mais sente as pressões de mudança. Também ocorre em parte porque o software pode ser mudado com mais facilidade --- ele é pura matéria de pensamento, infinitamente maleável. Edifícios de fato são alterados, mas os altos custos da mudança, compreendidos por todos, servem para conter os impulsos dos que desejam alterá-los.
+
+Todo software bem-sucedido é alterado. Dois processos estão em ação. À medida que um produto de software se mostra útil, as pessoas o experimentam em novos casos, na fronteira ou além do domínio original. As pressões por funções estendidas vêm principalmente de usuários que gostam da função básica e inventam novos usos para ela.
+
+Em segundo lugar, o software bem-sucedido também sobrevive além da vida normal da máquina para a qual foi originalmente escrito. Se não vêm novos computadores, ao menos vêm novos discos, novos monitores, novas impressoras; e o software precisa ser adaptado a esses novos veículos de oportunidade.
+
+Em resumo, o produto de software está embutido em uma matriz cultural de aplicações, usuários, leis e plataformas computacionais. Tudo isso muda continuamente, e suas mudanças forçam inexoravelmente mudanças no produto de software.
+
+\subsection*{Invisibilidade}
+
+O software é invisível e não visualizável. Abstrações geométricas são ferramentas poderosas. A planta baixa de um edifício ajuda tanto o arquiteto quanto o cliente a avaliar espaços, fluxos de tráfego e vistas. Contradições tornam-se óbvias, omissões podem ser detectadas. Desenhos em escala de peças mecânicas e modelos de moléculas feitos com traços simples servem ao mesmo propósito. Uma realidade geométrica é capturada em uma abstração geométrica.
+
+A realidade do software não está inerentemente embutida no espaço. Por isso, ele não possui representação geométrica imediata como terrenos têm mapas, chips de silício têm diagramas, computadores têm esquemas de conectividade. Assim que tentamos diagramar a estrutura do software, descobrimos que ela constitui não um, mas vários grafos direcionados gerais, sobrepostos uns aos outros. Esses vários grafos podem representar o fluxo de controle, o fluxo de dados, padrões de dependência, sequência temporal, relações de espaço de nomes. Geralmente, eles nem sequer são planares, muito menos hierárquicos. De fato, uma das maneiras de estabelecer controle conceitual sobre essa estrutura é impor cortes de ligação até que um ou mais desses grafos se tornem hierárquicos.
+
+Apesar do progresso em restringir e simplificar as estruturas do software, elas permanecem inerentemente não visualizáveis, privando a mente de algumas de suas mais poderosas ferramentas conceituais. Essa deficiência não apenas dificulta o processo de projeto dentro de uma única mente, mas prejudica severamente a comunicação entre mentes.
+
+\section*{Avanços Passados Resolveram Dificuldades Acidentais}
+
+Se examinarmos os três passos da tecnologia de software que mais foram frutíferos no passado, descobriremos que cada um atacou uma dificuldade importante distinta na construção de software, mas todas eram dificuldades acidentais, não essenciais. Também podemos ver os limites naturais da extrapolação de cada ataque.
+
+\subsection*{Linguagens de alto nível}
+
+Certamente o golpe mais poderoso na produtividade, confiabilidade e simplicidade do software foi o uso progressivo de linguagens de alto nível para programação. A maioria dos observadores atribui a esse desenvolvimento pelo menos um fator cinco em produtividade, acompanhado de ganhos em confiabilidade, simplicidade e compreensibilidade.
+
+O que uma linguagem de alto nível realiza? Ela liberta o programa de grande parte de sua complexidade acidental. Um programa abstrato consiste de construções conceituais: operações, tipos de dados, sequências e comunicação. O programa concreto de máquina lida com bits, registradores, condições, desvios, canais, discos e coisas do tipo. Na medida em que a linguagem de alto nível incorpora as construções desejadas no programa abstrato e evita todas as inferiores, elimina-se um nível inteiro de complexidade que nunca foi inerente ao programa.
+
+O máximo que uma linguagem de alto nível pode fazer é fornecer todas as construções que o programador imagina em seu programa abstrato. É claro que o nível de sofisticação do nosso pensamento sobre estruturas de dados, tipos de dados e operações aumenta continuamente, mas em ritmo cada vez menor. E o desenvolvimento de linguagens aproxima-se cada vez mais da sofisticação dos usuários.
+
+Além disso, em certo ponto, o refinamento excessivo de uma linguagem de alto nível torna-se um fardo que aumenta, em vez de reduzir, a tarefa intelectual do usuário que raramente utiliza construções esotéricas.
+
+\subsection*{Time-sharing}
+
+A maioria dos observadores atribui ao time-sharing uma melhora importante na produtividade dos programadores e na qualidade de seu produto, embora não tão grande quanto a trazida pelas linguagens de alto nível.
+
+O time-sharing ataca uma dificuldade bem diferente. Ele preserva a imediaticidade e, assim, nos permite manter uma visão geral da complexidade. O retorno lento da programação em lote significa que inevitavelmente esquecemos os detalhes, se não a própria linha de raciocínio, do que estávamos pensando quando paramos de programar e solicitamos compilação e execução. Essa interrupção da consciência é custosa em tempo, porque precisamos nos reorientar. O efeito mais sério talvez seja a deterioração do domínio sobre tudo o que está acontecendo em um sistema complexo.
+
+A lentidão do retorno, assim como as complexidades da linguagem de máquina, é uma dificuldade acidental, não essencial, do processo de software. Os limites da contribuição do time-sharing derivam diretamente disso. Seu principal efeito é encurtar o tempo de resposta do sistema. À medida que esse tempo se aproxima de zero, em algum ponto ele cruza o limiar humano de perceptibilidade, cerca de 100 milissegundos. Depois disso, não há mais benefícios a esperar.
+
+\subsection*{Ambientes de programação unificados}
+
+Unix e Interlisp, os primeiros ambientes integrados de programação a serem amplamente utilizados, são percebidos como tendo melhorado a produtividade por fatores inteiros. Por quê?
+
+Eles atacam as dificuldades acidentais de usar programas em conjunto, fornecendo bibliotecas integradas, formatos de arquivo unificados e pilhas e filtros. Como resultado, estruturas conceituais que em princípio sempre poderiam chamar, alimentar e usar umas às outras passam, de fato, a fazê-lo facilmente na prática.
+
+Esse avanço, por sua vez, estimulou o desenvolvimento de bancadas completas de ferramentas, uma vez que cada nova ferramenta podia ser aplicada a qualquer programa usando os formatos padronizados.
+
+Por causa desses sucessos, os ambientes são tema de grande parte da pesquisa atual em engenharia de software. Examinaremos sua promessa e suas limitações na próxima seção.
+
+\section*{Esperanças na Bala de Prata}
+
+Consideremos agora os desenvolvimentos técnicos mais frequentemente apresentados como potenciais balas de prata. Que problemas eles atacam? São problemas da essência ou restos de nossas dificuldades acidentais? Oferecem avanços revolucionários ou incrementais?
+
+\subsection*{Ada e outros avanços em linguagens de alto nível}
+
+Um dos desenvolvimentos recentes mais alardeados é a linguagem de programação Ada, uma linguagem de alto nível de propósito geral dos anos 1980. Ada de fato não apenas reflete melhorias evolutivas em conceitos de linguagem, como também incorpora características destinadas a incentivar conceitos modernos de projeto e modularização. Talvez a filosofia de Ada seja um avanço maior do que a linguagem Ada em si, pois é a filosofia da modularização, dos tipos de dados abstratos, da estruturação hierárquica.
+
+Ada talvez seja excessivamente rica, produto natural do processo pelo qual requisitos foram impostos a seu projeto. Isso não é fatal, pois vocabulários de trabalho baseados em subconjuntos podem resolver o problema de aprendizado, e os avanços de hardware nos darão MIPS baratos para pagar os custos de compilação. Avançar na estruturação dos sistemas de software é, de fato, um excelente uso para os MIPS adicionais que nosso dinheiro comprará. Sistemas operacionais, ruidosamente criticados nos anos 1960 por seus custos de memória e ciclos, provaram ser uma excelente forma de utilizar parte dos MIPS e bytes baratos de memória fornecidos pela explosão anterior do hardware.
+
+Ainda assim, Ada não se mostrará a bala de prata que mata o monstro da produtividade de software. Afinal, trata-se apenas de mais uma linguagem de alto nível, e o maior retorno dessas linguagens veio da primeira transição, saindo das complexidades acidentais da máquina para a formulação mais abstrata de soluções passo a passo.
+
+Uma vez removidos esses acidentes, os que restam são menores, e o ganho de removê-los certamente também será menor.
+
+Prevejo que, daqui a uma década, quando a eficácia de Ada for avaliada, será visto que ela fez uma diferença substancial, mas não por alguma característica particular da linguagem, nem mesmo pela combinação de todas elas. Também não será o novo ambiente Ada a causa das melhorias. A maior contribuição de Ada será o fato de que a mudança para ela ocasionou o treinamento de programadores em técnicas modernas de projeto de software.
+
+\subsection*{Programação orientada a objetos}
+
+Muitos estudiosos da área depositam mais esperança na programação orientada a objetos do que em qualquer outra moda técnica do momento. Eu estou entre eles. Mark Sherman, de Dartmouth, observa que devemos ter cuidado para distinguir duas ideias diferentes que passam por esse nome: tipos de dados abstratos e tipos hierárquicos, também chamados classes. O conceito de tipo de dado abstrato é que o tipo de um objeto deve ser definido por um nome, um conjunto de valores válidos e um conjunto de operações válidas, e não por sua estrutura de armazenamento, que deve ser ocultada. Exemplos são os pacotes de Ada (com tipos privados) ou os módulos de Modula.
+
+Tipos hierárquicos, como as classes do Simula-67, permitem a definição de interfaces gerais que podem ser refinadas por meio de tipos subordinados. Os dois conceitos são ortogonais --- pode haver hierarquias sem ocultação e ocultação sem hierarquias.
+
+Ambos representam avanços reais na arte de construir software.
+
+Cada um remove mais uma dificuldade acidental do processo, permitindo ao projetista expressar a essência do seu projeto sem ter de expressar grandes quantidades de material sintático que não adicionam novo conteúdo informacional. Tanto para tipos abstratos quanto para tipos hierárquicos, o resultado é remover uma dificuldade acidental de ordem superior e permitir uma expressão de projeto também de ordem superior.
+
+Entretanto, tais avanços não podem fazer mais do que remover todas as dificuldades acidentais da expressão do projeto. A complexidade do próprio projeto é essencial; e tais ataques não a alteram em nada. Um ganho de uma ordem de magnitude pode ser obtido pela programação orientada a objetos apenas se a vegetação desnecessária da especificação de tipos que ainda resta hoje em nossas linguagens de programação for, ela própria, responsável por nove décimos do trabalho envolvido em projetar um produto de software. Duvido disso.
+
+\subsection*{Inteligência artificial}
+
+Muitas pessoas esperam que os avanços em inteligência artificial forneçam o avanço revolucionário que trará ganhos de uma ordem de magnitude na produtividade e qualidade do software. Eu não.
+
+Para entender por quê, precisamos decompor o que se quer dizer por ``inteligência artificial'' e então ver como isso se aplica. Parnas esclareceu o caos terminológico:
+
+\begin{quote}
+Duas definições bastante diferentes de IA são hoje de uso comum. IA-1: o uso de computadores para resolver problemas que antes só podiam ser resolvidos com aplicação de inteligência humana. IA-2: o uso de um conjunto específico de técnicas de programação conhecidas como programação heurística ou baseada em regras. Nessa abordagem, especialistas humanos são estudados para determinar quais heurísticas ou regras práticas utilizam na resolução de problemas. (...) O programa é projetado para resolver um problema da maneira como os humanos parecem resolvê-lo.
+\end{quote}
+
+\begin{quote}
+A primeira definição tem significado móvel. (...) Algo pode se enquadrar hoje na definição de IA-1, mas, uma vez que vejamos como o programa funciona e entendamos o problema, deixaremos de considerá-lo IA. (...) Infelizmente, não consigo identificar um corpo de tecnologia que seja único desse campo. (...) A maior parte do trabalho é específica de cada problema, e alguma abstração ou criatividade é necessária para ver como transferi-lo.
+\end{quote}
+
+Concordo inteiramente com essa crítica. As técnicas usadas para reconhecimento de fala parecem ter pouco em comum com as usadas em reconhecimento de imagens, e ambas diferem daquelas usadas em sistemas especialistas. Tenho dificuldade em ver como o reconhecimento de imagens, por exemplo, fará diferença apreciável na prática de programação. O mesmo vale para reconhecimento de fala. A parte difícil de construir software é decidir o que dizer, não dizê-lo. Nenhuma facilitação da expressão pode proporcionar mais do que ganhos marginais.
+
+A tecnologia de sistemas especialistas, IA-2, merece uma seção própria.
+
+\subsection*{Sistemas especialistas}
+
+A parte mais avançada da arte da inteligência artificial, e a mais amplamente aplicada, é a tecnologia para construção de sistemas especialistas. Muitos cientistas de software estão trabalhando intensamente para aplicar essa tecnologia ao ambiente de construção de software. Qual é o conceito, e quais são as perspectivas?
+
+Um sistema especialista é um programa que contém um mecanismo de inferência generalizado e uma base de regras, projetado para receber dados e hipóteses de entrada e explorar as consequências lógicas por meio das inferências deriváveis da base de regras, produzindo conclusões e conselhos, e oferecendo explicações de seus resultados ao refazer seu raciocínio para o usuário. Os mecanismos de inferência normalmente conseguem lidar com dados e regras imprecisos ou probabilísticos, além da lógica puramente determinística.
+
+Esses sistemas oferecem algumas vantagens claras sobre algoritmos programados para chegar às mesmas soluções dos mesmos problemas:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item a tecnologia do mecanismo de inferência é desenvolvida de maneira independente da aplicação e depois aplicada a muitos usos. Pode-se justificar um esforço muito maior nesses mecanismos. De fato, essa tecnologia já está bem avançada;
+    \item as partes mutáveis e peculiares à aplicação são codificadas na base de regras de maneira uniforme, e ferramentas são fornecidas para desenvolver, alterar, testar e documentar essa base de regras. Isso regulariza grande parte da complexidade da própria aplicação.
+\end{itemize}
+
+Edward Feigenbaum afirma que o poder desses sistemas não vem de mecanismos de inferência cada vez mais sofisticados, mas sim de bases de conhecimento cada vez mais ricas, que refletem o mundo real com mais precisão. Acredito que o avanço mais importante oferecido por essa tecnologia seja a separação da complexidade da aplicação em relação ao programa em si.
+
+Como isso pode ser aplicado à tarefa do software? De muitas maneiras: sugerindo regras de interface, aconselhando estratégias de teste, lembrando frequências de tipos de bugs, oferecendo dicas de otimização etc.
+
+Considere, por exemplo, um conselheiro imaginário de testes. Em sua forma mais rudimentar, o sistema especialista de diagnóstico é muito parecido com uma lista de verificação de piloto, oferecendo fundamentalmente sugestões sobre possíveis causas de dificuldades. À medida que a base de regras é desenvolvida, as sugestões tornam-se mais específicas, levando em conta de forma mais sofisticada os sintomas do problema relatado. Pode-se visualizar um assistente de depuração que, a princípio, oferece sugestões muito gerais, mas que, à medida que mais e mais da estrutura do sistema é incorporada à base de regras, torna-se cada vez mais específico nas hipóteses que gera e nos testes que recomenda. Tal sistema especialista pode afastar-se mais radicalmente dos convencionais justamente porque sua base de regras provavelmente deveria ser modularizada hierarquicamente da mesma forma que o produto de software correspondente, de modo que, à medida que o produto fosse modificado modularmente, a base de regras de diagnóstico também pudesse ser modificada modularmente.
+
+O trabalho necessário para gerar as regras de diagnóstico é trabalho que de todo modo teria de ser feito na geração do conjunto de casos de teste dos módulos e do sistema. Se for feito de maneira suficientemente geral, com uma estrutura uniforme para as regras e com um bom mecanismo de inferência disponível, pode até reduzir o trabalho total de geração dos testes iniciais, além de auxiliar na manutenção e nos testes de modificação ao longo da vida do sistema. Da mesma forma, podemos postular outros conselheiros --- provavelmente muitos deles, e provavelmente simples --- para outras partes da tarefa de construção de software.
+
+Muitas dificuldades se interpõem no caminho da realização precoce de conselheiros especialistas úteis ao desenvolvedor de programas. Uma parte crucial de nosso cenário imaginário é o desenvolvimento de maneiras fáceis de passar da especificação da estrutura do programa para a geração automática ou semiautomática de regras de diagnóstico. Mais difícil e importante ainda é a dupla tarefa de aquisição de conhecimento: encontrar especialistas articulados e autocríticos que saibam por que fazem o que fazem; e desenvolver técnicas eficientes para extrair o que sabem e destilar isso em bases de regras. O pré-requisito essencial para construir um sistema especialista é ter um especialista.
+
+A contribuição mais poderosa dos sistemas especialistas certamente será colocar à disposição do programador inexperiente a experiência e a sabedoria acumulada dos melhores programadores. Isso não é pouca coisa. A distância entre a melhor prática de engenharia de software e a prática média é muito grande --- talvez maior do que em qualquer outra disciplina de engenharia. Uma ferramenta que disseminasse boa prática seria importante.
+
+\subsection*{Programação ``automática''}
+
+Por quase 40 anos, as pessoas vêm antecipando e escrevendo sobre ``programação automática'', a geração de um programa para resolver um problema a partir de uma declaração das especificações do problema. Algumas pessoas hoje escrevem como se esperassem que essa tecnologia proporcionasse o próximo grande avanço.
+
+Parnas sugere que o termo é usado por glamour, e não por conteúdo semântico, ao afirmar:
+
+\begin{quote}
+Em resumo, programação automática sempre foi um eufemismo para programar com uma linguagem de nível mais alto do que a disponível naquele momento para o programador.
+\end{quote}
+
+Ele argumenta, em essência, que, na maioria dos casos, é o método de solução, e não o problema, que precisa ser especificado.
+
+Exceções podem ser encontradas. A técnica de construir geradores é muito poderosa, e é usada rotineiramente com bons resultados em programas de ordenação. Alguns sistemas para integração de equações diferenciais também permitiram a especificação direta do problema. O sistema avaliava os parâmetros, escolhia entre uma biblioteca de métodos de solução e gerava os programas.
+
+Essas aplicações têm propriedades muito favoráveis:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item os problemas são prontamente caracterizados por relativamente poucos parâmetros;
+    \item existem muitos métodos de solução conhecidos, fornecendo uma biblioteca de alternativas;
+    \item análises extensivas levaram a regras explícitas para selecionar técnicas de solução, dados os parâmetros do problema.
+\end{itemize}
+
+É difícil ver como essas técnicas se generalizam para o mundo mais amplo do sistema de software comum, em que casos com propriedades tão bem comportadas são exceção. É difícil até imaginar como esse avanço de generalização poderia ocorrer.
+
+\subsection*{Programação gráfica}
+
+Um tema favorito de teses de doutorado em engenharia de software é a programação gráfica, ou visual, a aplicação da computação gráfica ao projeto de software. Às vezes a promessa dessa abordagem é postulada por analogia com o projeto de chips VLSI, onde a computação gráfica desempenha papel tão frutífero. Às vezes a abordagem é justificada considerando fluxogramas como o meio ideal de projeto de programas, e fornecendo poderosos recursos para construí-los.
+
+Nada de convincente, muito menos empolgante, surgiu até agora desses esforços. Estou convencido de que nada surgirá.
+
+Em primeiro lugar, como argumentei em outro lugar, o fluxograma é uma abstração muito ruim da estrutura do software. De fato, ele é melhor entendido como a tentativa de Burks, von Neumann e Goldstine de fornecer uma linguagem de controle de alto nível desesperadamente necessária para o computador que propunham. Na forma lastimável, multipágina e cheia de caixas de conexão em que o fluxograma acabou sendo elaborado, ele se mostrou essencialmente inútil como ferramenta de projeto --- os programadores desenham fluxogramas depois, e não antes, de escrever os programas que eles descrevem.
+
+Em segundo lugar, as telas atuais são pequenas demais, em pixels, para mostrar ao mesmo tempo o escopo e a resolução de qualquer diagrama detalhado sério de software. A chamada ``metáfora da área de trabalho'' das estações de trabalho de hoje é, em vez disso, uma ``metáfora do assento de avião''. Qualquer um que já tenha embaralhado um monte de papéis sentado entre dois passageiros corpulentos em classe econômica reconhecerá a diferença --- só se consegue ver pouquíssimas coisas de cada vez. A verdadeira mesa de trabalho oferece visão geral e acesso aleatório a uma vintena de páginas. Além disso, quando surgem fortes acessos de criatividade, mais de um programador ou escritor já abandonou a mesa e foi para o chão, mais espaçoso. A tecnologia de hardware terá de avançar consideravelmente antes que o escopo das nossas telas seja suficiente para a tarefa de projeto de software.
+
+Mais fundamentalmente, como argumentei acima, o software é muito difícil de visualizar. Quer diagramemos o fluxo de controle, o aninhamento de escopos de variáveis, as referências cruzadas entre variáveis, o fluxo de dados, estruturas de dados hierárquicas, ou qualquer outra coisa, sempre captamos apenas uma dimensão do elefante de software intricadamente entrelaçado. Se sobrepusermos todos os diagramas gerados pelas muitas visões relevantes, é difícil extrair qualquer visão global. A analogia com VLSI é fundamentalmente enganosa --- um projeto de chip é um objeto bidimensional em camadas, cuja geometria reflete sua essência. Um sistema de software não é assim.
+
+\subsection*{Verificação de programas}
+
+Grande parte do esforço da programação moderna é dedicada ao teste e correção de bugs. Haveria talvez uma bala de prata na eliminação dos erros na origem, na fase de projeto do sistema? A produtividade e a confiabilidade do produto poderiam ser radicalmente ampliadas adotando-se a estratégia profundamente diferente de provar que os projetos estão corretos antes de despejar enorme esforço em implementação e testes?
+
+Não creio que encontraremos mágica aqui. Verificação de programas é um conceito muito poderoso, e será muito importante para coisas como núcleos seguros de sistemas operacionais. A tecnologia não promete, porém, economizar trabalho. Verificações dão tanto trabalho que apenas alguns poucos programas substanciais já foram verificados.
+
+Verificação de programas não significa programas à prova de erro. Também aqui não há magia. Provas matemáticas também podem conter falhas. Assim, embora a verificação possa reduzir a carga de testes do programa, ela não pode eliminá-la.
+
+Mais sério ainda: mesmo uma verificação perfeita de programa só pode estabelecer que um programa atende à sua especificação. A parte mais difícil da tarefa de software é chegar a uma especificação completa e consistente, e grande parte da essência de construir um programa está justamente em depurar a especificação.
+
+\subsection*{Ambientes e ferramentas}
+
+Quanto mais ganho pode ser esperado das pesquisas em expansão sobre melhores ambientes de programação? A reação instintiva é que os problemas de maior retorno foram os primeiros a ser atacados, e já foram resolvidos: sistemas de arquivos hierárquicos, formatos uniformes de arquivo para permitir interfaces uniformes entre programas e ferramentas generalizadas. Editores inteligentes específicos para linguagem ainda não são amplamente usados na prática, mas o máximo que prometem é liberdade de erros sintáticos e erros semânticos simples.
+
+Talvez o maior ganho ainda por realizar no ambiente de programação seja o uso de sistemas integrados de banco de dados para acompanhar as miríades de detalhes que precisam ser lembrados com precisão pelo programador individual e mantidos atualizados em um grupo de colaboradores trabalhando em um único sistema.
+
+Certamente esse trabalho vale a pena, e certamente trará alguns frutos em produtividade e confiabilidade. Mas, por sua própria natureza, o retorno daqui em diante tem de ser marginal.
+
+\subsection*{Estações de trabalho}
+
+Que ganhos se pode esperar para a arte do software do aumento certo e rápido da capacidade de processamento e memória da estação de trabalho individual? Bem, quantos MIPS alguém consegue usar de forma produtiva? A composição e a edição de programas e documentos já são plenamente suportadas pelas velocidades atuais. Compilação poderia ser acelerada, mas um fator 10 na velocidade da máquina certamente deixaria o tempo de pensamento como atividade dominante no dia do programador. Na verdade, parece ser isso que já ocorre.
+
+Recebemos com prazer estações de trabalho mais poderosas. Melhorias mágicas vindas delas, não podemos esperar.
+
+\section*{Ataques Promissores à Essência Conceitual}
+
+Mesmo que nenhum avanço tecnológico prometa fornecer os resultados mágicos com os quais estamos tão familiarizados na área de hardware, há tanto uma abundância de bom trabalho acontecendo agora quanto a promessa de progresso constante, ainda que pouco espetacular.
+
+Todos os ataques tecnológicos aos acidentes do processo de software são fundamentalmente limitados pela equação da produtividade:
+
+\begin{center}
+\textbf{Tempo da tarefa = $\sum (\text{Frequência})_i \times (\text{Tempo})_i$}
+\end{center}
+
+Se, como creio, os componentes conceituais da tarefa já consomem a maior parte do tempo, então nenhuma quantidade de atividade sobre os componentes da tarefa que são meramente a expressão dos conceitos pode produzir grandes ganhos de produtividade.
+
+Portanto, devemos considerar ataques que abordem a essência do problema do software, a formulação dessas complexas estruturas conceituais. Felizmente, alguns deles são muito promissores.
+
+\subsection*{Comprar versus construir}
+
+A solução mais radical possível para construir software é não construí-lo de modo algum.
+
+A cada dia isso se torna mais fácil, à medida que mais e mais fornecedores oferecem produtos de software melhores para uma variedade vertiginosa de aplicações. Enquanto nós, engenheiros de software, nos empenhamos em metodologias de produção, a revolução do computador pessoal criou não um, mas muitos mercados de massa para software. Bancas de jornal vendem revistas mensais que, separadas por tipo de máquina, anunciam e avaliam dezenas de produtos a preços de poucos dólares a algumas centenas de dólares. Fontes mais especializadas oferecem produtos muito poderosos para o mercado de estações de trabalho e outros mercados Unix. Até ferramentas e ambientes de software podem ser comprados prontos. Em outro lugar propus até um mercado para módulos individuais.
+
+Qualquer desses produtos é mais barato de comprar do que construir do zero. Mesmo a um custo de 100 mil dólares, um software comprado custa apenas o equivalente aproximado de um ano de trabalho de um programador. E a entrega é imediata! Imediata, pelo menos, para produtos que realmente existem, cujos desenvolvedores podem apontar usuários satisfeitos. Além disso, esses produtos tendem a ser muito melhor documentados e um pouco melhor mantidos do que software desenvolvido internamente.
+
+O desenvolvimento do mercado de massa é, acredito, a tendência de longo prazo mais profunda na engenharia de software. O custo do software sempre foi o custo de desenvolvimento, não o custo de replicação. Compartilhar esse custo entre mesmo poucos usuários reduz radicalmente o custo por usuário. Outra forma de ver isso é que o uso de $n$ cópias de um sistema de software multiplica efetivamente a produtividade de seus desenvolvedores por $n$. Isso é um aumento da produtividade da disciplina e da nação.
+
+A questão-chave, é claro, é a aplicabilidade. Posso usar um pacote pronto disponível para realizar minha tarefa? Algo surpreendente aconteceu nesse ponto. Durante as décadas de 1950 e 1960, estudo após estudo mostrou que os usuários não utilizariam pacotes prontos para folha de pagamento, controle de estoque, contas a receber etc. Os requisitos eram especializados demais, a variação de caso para caso era grande demais. Nos anos 1980, encontramos tais pacotes em grande demanda e uso generalizado. O que mudou?
+
+Na verdade, não foram tanto os pacotes. Eles talvez sejam um pouco mais generalizados e um pouco mais customizáveis do que antes, mas não muito. Tampouco as aplicações. Se algo ocorreu, é que as necessidades empresariais e científicas de hoje são mais diversas e mais complicadas do que as de 20 anos atrás.
+
+A grande mudança foi a relação custo hardware/software. O comprador de uma máquina de 2 milhões de dólares em 1960 sentia que podia pagar mais 250 mil por um programa de folha de pagamento personalizado, que se encaixasse fácil e discretamente em um ambiente social hostil ao computador. Compradores de máquinas de escritório de 50 mil dólares hoje não podem sequer imaginar pagar por programas personalizados de folha de pagamento; por isso, adaptam seus procedimentos de folha aos pacotes disponíveis. Os computadores tornaram-se tão comuns, ainda que não tão amados, que as adaptações são aceitas como algo natural.
+
+Há exceções dramáticas ao meu argumento de que a generalização dos pacotes de software mudou pouco ao longo dos anos: planilhas eletrônicas e bancos de dados simples. Essas ferramentas poderosas, tão óbvias em retrospecto e ainda assim tão tardias em aparecer, prestam-se a miríades de usos, alguns bastante heterodoxos. Hoje abundam artigos e até livros sobre como resolver tarefas inesperadas com planilhas. Grande número de aplicações que antes seriam escritas como programas personalizados em Cobol ou Report Program Generator agora são feitas rotineiramente com essas ferramentas.
+
+Muitos usuários agora operam seus próprios computadores diariamente, em aplicações variadas, sem jamais escrever um programa. Na verdade, muitos desses usuários não sabem escrever novos programas para suas máquinas, mas mesmo assim são capazes de resolver novos problemas com elas.
+
+Acredito que a estratégia de produtividade de software mais poderosa para muitas organizações hoje é equipar trabalhadores intelectuais na linha de frente, mas sem familiaridade com computadores, com computadores pessoais e bons programas generalizados de escrita, desenho, arquivos e planilhas, e deixá-los agir. A mesma estratégia, com simples capacidades de programação, também funcionará para centenas de cientistas de laboratório.
+
+\subsection*{Refinamento de requisitos e prototipação rápida}
+
+A parte mais difícil de construir um sistema de software é decidir precisamente o que construir. Nenhuma outra parte do trabalho conceitual é tão difícil quanto estabelecer os requisitos técnicos detalhados, incluindo todas as interfaces com pessoas, máquinas e outros sistemas de software. Nenhuma outra parte compromete tanto o sistema resultante quando feita de modo errado. Nenhuma outra parte é mais difícil de corrigir depois.
+
+Portanto, a função mais importante que os construtores de software desempenham para seus clientes é a extração e o refinamento iterativos dos requisitos do produto. Porque a verdade é que os clientes não sabem o que querem. Em geral, eles não sabem quais perguntas precisam ser respondidas, e quase nunca pensaram no problema no nível de detalhe que precisa ser especificado. Mesmo a resposta simples --- ``Faça o novo sistema de software funcionar como nosso antigo sistema manual de processamento de informações'' --- é, na verdade, simplista demais. Os clientes nunca querem exatamente isso. Sistemas de software complexos são, além disso, coisas que agem, que se movem, que funcionam. A dinâmica dessa ação é difícil de imaginar. Por isso, ao planejar qualquer atividade de software, é necessário prever uma extensa iteração entre cliente e projetista como parte da definição do sistema.
+
+Vou além e afirmo que é realmente impossível para clientes, mesmo trabalhando com engenheiros de software, especificar completa, precisa e corretamente os requisitos exatos de um produto de software moderno antes de ter construído e experimentado algumas versões do produto que estão especificando.
+
+Por isso, um dos esforços tecnológicos mais promissores atuais --- e um que ataca a essência, e não os acidentes, do problema do software --- é o desenvolvimento de abordagens e ferramentas para prototipação rápida de sistemas como parte da especificação iterativa de requisitos.
+
+Um sistema protótipo de software é aquele que simula as interfaces importantes e executa as funções principais do sistema pretendido, sem necessariamente estar preso às mesmas restrições de velocidade, tamanho ou custo do hardware. Protótipos normalmente executam as tarefas principais da aplicação, mas não tentam lidar com exceções, responder corretamente a entradas inválidas, abortar de modo limpo etc. O objetivo do protótipo é tornar real a estrutura conceitual especificada, para que o cliente possa testá-la quanto à consistência e usabilidade.
+
+Grande parte dos procedimentos atuais de aquisição de software repousa sobre a suposição de que se pode especificar antecipadamente um sistema satisfatório, solicitar propostas para sua construção, mandá-lo construir e instalá-lo. Considero essa suposição fundamentalmente errada, e acredito que muitos problemas de aquisição de software decorrem dessa falácia. Por isso, eles não podem ser corrigidos sem revisão fundamental, uma revisão que preveja desenvolvimento e especificação iterativos de protótipos e produtos.
+
+\subsection*{Desenvolvimento incremental --- cultivar, não construir, software}
+
+Ainda me lembro do choque que senti em 1958 quando ouvi pela primeira vez um amigo falar em ``construir'' um programa, em vez de ``escrever'' um. Num instante, ele ampliou toda a minha visão do processo de software. A mudança de metáfora foi poderosa e precisa. Hoje entendemos o quanto a construção de software se assemelha a outros processos construtivos, e usamos livremente outros elementos da metáfora, como especificações, montagem de componentes e andaimes.
+
+A metáfora da construção já não é suficiente. É hora de mudar novamente. Se, como acredito, as estruturas conceituais que construímos hoje são complexas demais para serem especificadas com precisão antecipadamente e complexas demais para serem construídas sem falhas, então precisamos adotar uma abordagem radicalmente diferente.
+
+Voltemo-nos para a natureza e estudemos a complexidade nos seres vivos, em vez de apenas nas obras mortas do homem. Nela encontramos construções cuja complexidade nos enche de assombro. Só o cérebro já é intricado além do mapeável, poderoso além do imitável, rico em diversidade, autoprotetor e autorrenovável. O segredo é que ele é cultivado, não construído.
+
+Assim deve ser com nossos sistemas de software. Há alguns anos, Harlan Mills propôs que qualquer sistema de software deveria ser cultivado por desenvolvimento incremental. Ou seja, o sistema deve primeiro ser feito funcionar, mesmo que não faça nada útil além de chamar o conjunto correto de subprogramas fictícios. Depois, pouco a pouco, ele é preenchido, com os subprogramas sendo, por sua vez, desenvolvidos em ações ou em chamadas para \textit{stubs} vazios no nível inferior.
+
+Vi os resultados mais dramáticos desde que comecei a recomendar essa técnica aos construtores de projetos em minha disciplina de laboratório de engenharia de software. Nada na última década alterou tão radicalmente minha própria prática, nem sua eficácia. A abordagem exige projeto \textit{top-down}, pois é um crescimento \textit{top-down} do software. Ela permite fácil retrocesso. Adapta-se bem a protótipos precoces. Cada função adicionada e cada nova provisão para dados ou circunstâncias mais complexas cresce organicamente a partir do que já existe.
+
+Os efeitos sobre o moral são impressionantes. O entusiasmo cresce quando há um sistema em funcionamento, mesmo que simples. Os esforços se redobram quando a primeira imagem de um novo sistema gráfico aparece na tela, ainda que seja apenas um retângulo. Em cada etapa do processo, sempre se tem um sistema funcionando. Constato que equipes conseguem cultivar entidades muito mais complexas em quatro meses do que conseguem construir.
+
+Os mesmos benefícios podem ser obtidos em grandes projetos como nos meus pequenos.
+
+\subsection*{Grandes projetistas}
+
+A questão central sobre como melhorar a arte do software sempre se concentra, como sempre, nas pessoas.
+
+Podemos obter bons projetos seguindo boas práticas em vez de más práticas. Boas práticas de projeto podem ser ensinadas. Programadores estão entre as pessoas mais inteligentes da população, portanto podem aprender boa prática. Assim, um grande esforço nos Estados Unidos está em difundir boas práticas modernas. Novos currículos, nova literatura, novas organizações como o \textit{Software Engineering Institute}, tudo isso surgiu para elevar nosso nível de prática do ruim para o bom. Isso é totalmente apropriado.
+
+Entretanto, não acredito que possamos dar o próximo passo para cima da mesma maneira. Enquanto a diferença entre projetos conceituais ruins e bons pode residir na solidez do método de projeto, a diferença entre projetos bons e projetos grandiosos certamente não reside nisso. Grandes projetos vêm de grandes projetistas. A construção de software é um processo criativo. Uma metodologia sólida pode capacitar e liberar a mente criativa; não pode inflamar nem inspirar o trabalhador mecânico.
+
+As diferenças não são pequenas --- é antes como Salieri e Mozart. Estudo após estudo mostra que os melhores projetistas produzem estruturas mais rápidas, menores, mais simples, mais limpas e produzidas com menos esforço. As diferenças entre os grandes e os medianos aproximam-se de uma ordem de magnitude.
+
+Uma pequena retrospectiva mostra que, embora muitos sistemas de software úteis e valiosos tenham sido projetados por comitês e construídos por projetos multipartes, os sistemas que despertaram admiração apaixonada são aqueles que são produto de uma ou poucas grandes mentes de projeto. Considere Unix, APL, Pascal, Modula, a interface Smalltalk, até mesmo Fortran; e contraste com Cobol, PL/I, Algol, MVS/370 e MS-DOS.
+
+\subsubsection*{Figura 1 --- Produtos empolgantes}
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.35\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\textbf{Sim} & \textbf{Não} \\
+\hline
+Unix & Cobol \\
+APL & PL/I \\
+Pascal & Algol \\
+Modula & MVS/370 \\
+Smalltalk & MS-DOS \\
+Fortran & \\
+\hline
+\end{tabular}
+\end{center}
+
+Portanto, embora eu apoie fortemente os esforços de transferência tecnológica e desenvolvimento curricular atualmente em curso, penso que o esforço individual mais importante que podemos empreender é desenvolver maneiras de formar grandes projetistas.
+
+Nenhuma organização de software pode ignorar esse desafio. Bons gestores, por raros que sejam, não são mais raros do que bons projetistas. Grandes projetistas e grandes gestores são ambos muito raros. A maioria das organizações dedica esforço considerável para encontrar e cultivar pessoas promissoras para gestão; não conheço nenhuma que dedique esforço equivalente para encontrar e desenvolver os grandes projetistas dos quais, em última instância, dependerá a excelência técnica dos produtos.
+
+Minha primeira proposta é que cada organização de software deve determinar e proclamar que grandes projetistas são tão importantes para seu sucesso quanto grandes gestores, e que podem esperar ser igualmente desenvolvidos e recompensados. Não apenas o salário, mas também os privilégios do reconhecimento --- tamanho do escritório, mobiliário, equipamento técnico pessoal, verba para viagens, apoio de equipe --- devem ser plenamente equivalentes.
+
+Como formar grandes projetistas? O espaço não permite uma discussão longa, mas alguns passos são óbvios:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item identificar sistematicamente os melhores projetistas o mais cedo possível. Os melhores muitas vezes não são os mais experientes;
+    \item designar um mentor de carreira responsável pelo desenvolvimento do talento e manter um registro cuidadoso de sua trajetória;
+    \item conceber e manter um plano de desenvolvimento de carreira para cada talento, incluindo aprendizagens cuidadosamente escolhidas com grandes projetistas, períodos de formação avançada formal e cursos curtos, tudo intercalado com projetos individuais e atribuições de liderança técnica;
+    \item oferecer oportunidades para que projetistas em desenvolvimento interajam entre si e se estimulem mutuamente.
+\end{itemize}
+
+\end{document}
